@@ -8,9 +8,12 @@ from app.utils.auth import hash_password, verify_password, create_access_token
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 @router.post("/register")
+
 def register(user: UserRegister, db: Session = Depends(get_db)):
+
     existing = db.query(User).filter(User.email == user.email).first()
     if existing:
+
         raise HTTPException(status_code=400, detail="Email already registered")
     new_user = User(
         full_name=user.full_name,
@@ -18,6 +21,7 @@ def register(user: UserRegister, db: Session = Depends(get_db)):
         password_hash=hash_password(user.password),
         role=user.role
     )
+    
     db.add(new_user)
     db.commit()
     db.refresh(new_user)
