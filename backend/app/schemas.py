@@ -2,6 +2,14 @@ from pydantic import BaseModel, EmailStr
 from typing import Optional
 from datetime import datetime
 
+class TokenResponse(BaseModel):
+    """Response schema for authentication tokens."""
+    access_token: str
+    refresh_token: Optional[str] = None
+    token_type: str = "bearer"
+    role: str
+    expires_in: int  # Seconds until expiration
+
 class UserRegister(BaseModel):
     full_name: str
     email: EmailStr
