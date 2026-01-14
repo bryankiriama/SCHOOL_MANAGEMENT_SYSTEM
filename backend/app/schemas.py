@@ -1,17 +1,43 @@
 from pydantic import BaseModel, EmailStr
 from typing import Optional
 from datetime import datetime
+from enum import Enum
+
+
+class UserRole(str, Enum):
+    admin = "admin"
+    student = "student"
+    teacher = "teacher"
+
+
+class EnrollmentStatus(str, Enum):
+    active = "active"
+    completed = "completed"
+    dropped = "dropped"
+
 
 class UserRegister(BaseModel):
     full_name: str
     email: EmailStr
     password: str
-    role: str
+    role: UserRole = UserRole.student
 
 
 class UserLogin(BaseModel):
     email: EmailStr
     password: str
+
+
+class UserResponse(BaseModel):
+    id: int
+    full_name: str
+    email: str
+    role: UserRole
+    created_at: datetime
+    updated_at: datetime
+    
+    class Config:
+        from_attributes = True
 
 
 class PasswordReset(BaseModel):
@@ -50,3 +76,17 @@ class CourseUpdate(BaseModel):
 class EnrollmentCreate(BaseModel):
     course_id: int
     semester: str
+    status: EnrollmentStatus = EnrollmentStatus.active
+
+
+class EnrollmentResponse(BaseModel):
+    id: int
+    student_id: int
+    course_id: int
+    semester: str
+    status: EnrollmentStatus
+    created_at: datetime
+    updated_at: datetime
+    
+    class Config:
+        from_attributes = True
