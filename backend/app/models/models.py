@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Enum, CheckConstraint
+from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Enum, CheckConstraint, UniqueConstraint
 from sqlalchemy.orm import relationship
 from datetime import datetime
 from app.database import Base
@@ -88,11 +88,9 @@ class Enrollment(Base):
     course = relationship("Course", back_populates="enrollments")
     
     __table_args__ = (
-        # Composite unique constraint to prevent duplicate enrollments
-        # (same student can't enroll in same course twice)
-        # Unique constraint on (student_id, course_id)
-        # Note: using unique index for SQLite compatibility
-        {},
+        UniqueConstraint('student_id', 'course_id', name='unique_student_course'),
+        CheckConstraint("length(semester) > 0", name="semester_not_empty"),
+        CheckConstraint("semester LIKE '% %'", name="semester_format"),
     )
     
     def __repr__(self):
