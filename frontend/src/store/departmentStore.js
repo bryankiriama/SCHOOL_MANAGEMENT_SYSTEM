@@ -27,4 +27,4 @@ const useDepartmentStore = create((set) => ({
   }
 }))
 
-export default useDepartmentStore
+export default useDepartmentStore;
