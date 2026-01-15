@@ -57,6 +57,18 @@ class DepartmentUpdate(BaseModel):
     faculty: Optional[str] = None
 
 
+class DepartmentResponse(BaseModel):
+    id: int
+    name: str
+    description: Optional[str]
+    faculty: Optional[str]
+    created_at: datetime
+    updated_at: datetime
+    
+    class Config:
+        from_attributes = True
+
+
 class CourseCreate(BaseModel):
     title: str
     code: str
@@ -73,10 +85,29 @@ class CourseUpdate(BaseModel):
     department_id: Optional[int] = None
     
 
+class CourseResponse(BaseModel):
+    id: int
+    title: str
+    code: str
+    description: Optional[str]
+    credit_units: int
+    department_id: int
+    created_at: datetime
+    updated_at: datetime
+    
+    class Config:
+        from_attributes = True
+
+
 class EnrollmentCreate(BaseModel):
     course_id: int
     semester: str
     status: EnrollmentStatus = EnrollmentStatus.active
+
+
+class EnrollmentUpdate(BaseModel):
+    status: Optional[EnrollmentStatus] = None
+    semester: Optional[str] = None
 
 
 class EnrollmentResponse(BaseModel):
@@ -90,3 +121,10 @@ class EnrollmentResponse(BaseModel):
     
     class Config:
         from_attributes = True
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    role: UserRole
+

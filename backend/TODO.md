@@ -1,27 +1,19 @@
-# TODO: Alembic Setup and Tests
+# Backend Refactoring TODO
 
-## Step 1: Configure Alembic env.py
-- [x] Import Base from app.database
-- [x] Set target_metadata = Base.metadata
-- [x] Configure SQLAlchemy URL from environment
+## Phase 1: Core Files
+- [ ] Fix backend/app/models/models.py - Keep only SQLAlchemy models
+- [ ] Fix backend/app/database.py - Keep only database configuration
+- [ ] Fix backend/app/utils/auth.py - Keep only auth utilities
+- [ ] Fix backend/app/dependencies.py - Proper dependency functions
+- [ ] Complete backend/app/schemas.py - All Pydantic schemas
 
-## Step 2: Configure alembic.ini
-- [x] Set sqlalchemy.url from environment or default (handled in env.py)
+## Phase 2: Routes
+- [ ] Fix backend/app/routes/auth.py - Proper auth routes only
+- [ ] Fix backend/app/routes/departments.py - Proper department routes only
+- [ ] Fix backend/app/routes/courses.py - Proper course routes only
+- [ ] Fix backend/app/routes/enrollments.py - Proper enrollment routes only
 
-## Step 3: Generate initial migration
-- [ ] Run `alembic revision --autogenerate`
-- [ ] Verify migration file created
-
-## Step 4: Create test file
-- [ ] Create backend/tests/test_models.py
-- [ ] Add tests for model creation
-- [ ] Add tests for relationships
-- [ ] Add tests for enum values
-
-## Step 5: Run migrations
-- [ ] Run `alembic upgrade head`
-
-## Step 6: Run tests
-- [ ] Install pytest if needed
-- [ ] Run tests with pytest
+## Phase 3: Testing
+- [ ] Verify imports work correctly
+- [ ] Test API endpoints
 

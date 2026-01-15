@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Enum, CheckConstraint, UniqueConstraint
+from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Enum, CheckConstraint
 from sqlalchemy.orm import relationship
 from datetime import datetime
 from app.database import Base
@@ -18,7 +18,6 @@ class EnrollmentStatus(str, enum.Enum):
 class User(Base):
     __tablename__ = "users"
     
-    
     id = Column(Integer, primary_key=True, index=True)
     full_name = Column(String(100), nullable=False)
     email = Column(String(255), unique=True, nullable=False, index=True)
@@ -28,7 +27,6 @@ class User(Base):
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
     
     enrollments = relationship("Enrollment", back_populates="student", cascade="all, delete-orphan")
-    
     
     def __repr__(self):
         return f"<User(id={self.id}, email='{self.email}', role='{self.role}')>"
@@ -47,7 +45,6 @@ class Department(Base):
     
     def __repr__(self):
         return f"<Department(id={self.id}, name='{self.name}')>"
-
 
 class Course(Base):
     __tablename__ = "courses"
@@ -71,7 +68,6 @@ class Course(Base):
     def __repr__(self):
         return f"<Course(id={self.id}, code='{self.code}', title='{self.title}')>"
 
-
 class Enrollment(Base):
     __tablename__ = "enrollments"
     
@@ -87,9 +83,7 @@ class Enrollment(Base):
     course = relationship("Course", back_populates="enrollments")
     
     __table_args__ = (
-        UniqueConstraint('student_id', 'course_id', name='unique_student_course'),
         CheckConstraint("length(semester) > 0", name="semester_not_empty"),
-        CheckConstraint("semester LIKE '% %'", name="semester_format"),
     )
     
     def __repr__(self):
