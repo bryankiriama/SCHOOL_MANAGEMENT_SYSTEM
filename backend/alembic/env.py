@@ -30,7 +30,6 @@ def run_migrations_offline() -> None:
 
 def run_migrations_online() -> None:
   
-    # Get the database URL from environment
     DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./school.db")
     
     config.set_main_option("sqlalchemy.url", DATABASE_URL)
