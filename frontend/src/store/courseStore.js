@@ -27,4 +27,4 @@ const useCourseStore = create((set) => ({
   }
 }))
 
-export default useCourseStore
+export default useCourseStore;
