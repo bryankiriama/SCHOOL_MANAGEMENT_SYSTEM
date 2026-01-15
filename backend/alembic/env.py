@@ -33,7 +33,6 @@ def run_migrations_online() -> None:
     # Get the database URL from environment
     DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./school.db")
     
-    # Configure the URL in alembic config
     config.set_main_option("sqlalchemy.url", DATABASE_URL)
     
     connectable = engine_from_config(
