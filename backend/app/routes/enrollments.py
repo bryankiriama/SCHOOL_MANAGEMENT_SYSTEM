@@ -35,6 +35,7 @@ def drop_course(id: int, current_user: User = Depends(get_current_user), db: Ses
         Enrollment.id == id,
         Enrollment.student_id == current_user.id
     ).first()
+    
     if not enrollment:
         raise HTTPException(status_code=404, detail="Enrollment not found")
     db.delete(enrollment)
