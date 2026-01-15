@@ -57,4 +57,4 @@ function MyCourses() {
   )
 }
 
-export default MyCourses
+export default MyCourses;
