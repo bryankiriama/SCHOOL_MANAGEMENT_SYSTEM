@@ -20,9 +20,11 @@ def enroll(enrollment: EnrollmentCreate, current_user: User = Depends(get_curren
         course_id=enrollment.course_id,
         semester=enrollment.semester
     )
+
     db.add(new_enrollment)
     db.commit()
     db.refresh(new_enrollment)
+
     return new_enrollment
 
 @router.get("/me")
@@ -37,6 +39,8 @@ def drop_course(id: int, current_user: User = Depends(get_current_user), db: Ses
     ).first()
     if not enrollment:
         raise HTTPException(status_code=404, detail="Enrollment not found")
+    
     db.delete(enrollment)
     db.commit()
+    
     return {"message": "Course dropped"}
