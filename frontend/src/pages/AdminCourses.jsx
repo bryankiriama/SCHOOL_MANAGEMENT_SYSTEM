@@ -75,4 +75,4 @@ function AdminCourses() {
   )
 }
 
-export default AdminCourses
+export default AdminCourses;
