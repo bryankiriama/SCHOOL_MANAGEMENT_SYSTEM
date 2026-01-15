@@ -12,6 +12,7 @@ def get_departments(db: Session = Depends(get_db)):
     return db.query(Department).all()
 
 @router.post("", dependencies=[Depends(require_admin)])
+
 def create_department(dept: DepartmentCreate, db: Session = Depends(get_db)):
     new_dept = Department(**dept.dict())
     db.add(new_dept)
@@ -25,7 +26,7 @@ def update_department(id: int, dept: DepartmentUpdate, db: Session = Depends(get
     
     if not db_dept:
         raise HTTPException(status_code=404, detail="Department not found")
-        
+
     for key, value in dept.dict(exclude_unset=True).items():
         setattr(db_dept, key, value)
     db.commit()
