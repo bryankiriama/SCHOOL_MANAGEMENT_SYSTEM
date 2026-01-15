@@ -31,9 +31,7 @@ def run_migrations_offline() -> None:
 def run_migrations_online() -> None:
   
     DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./school.db")
-    
     config.set_main_option("sqlalchemy.url", DATABASE_URL)
-    
     connectable = engine_from_config(
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",
@@ -47,7 +45,6 @@ def run_migrations_online() -> None:
 
         with context.begin_transaction():
             context.run_migrations()
-
 
 if context.is_offline_mode():
     run_migrations_offline()
