@@ -10,15 +10,14 @@ class UserRole(str, enum.Enum):
     student = "student"
     teacher = "teacher"
 
-
 class EnrollmentStatus(str, enum.Enum):
     active = "active"
     completed = "completed"
     dropped = "dropped"
 
-
 class User(Base):
     __tablename__ = "users"
+    
     
     id = Column(Integer, primary_key=True, index=True)
     full_name = Column(String(100), nullable=False)
@@ -30,9 +29,9 @@ class User(Base):
     
     enrollments = relationship("Enrollment", back_populates="student", cascade="all, delete-orphan")
     
+    
     def __repr__(self):
         return f"<User(id={self.id}, email='{self.email}', role='{self.role}')>"
-
 
 class Department(Base):
     __tablename__ = "departments"
