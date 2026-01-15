@@ -3,10 +3,10 @@
 A full-stack web application for managing school courses, departments, and student enrollments.
 
 ## Team Members
-- Raphael
-- Brian
-- Morris
-- Brandon
+- Raphael Njoroge
+- Brian Kiriama
+- Morris Thiongo
+- Brandon Dikirr
 
 ## Features
 
