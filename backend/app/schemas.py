@@ -43,3 +43,25 @@ class CourseUpdate(BaseModel):
 class EnrollmentCreate(BaseModel):
     course_id: int
     semester: str
+
+class FeeStructureCreate(BaseModel):
+    name: str
+    amount: float
+    fee_type: str
+    department_id: Optional[int] = None
+    semester: str
+    is_mandatory: bool = True
+
+class FeeStructureUpdate(BaseModel):
+    name: Optional[str] = None
+    amount: Optional[float] = None
+    fee_type: Optional[str] = None
+    department_id: Optional[int] = None
+    semester: Optional[str] = None
+    is_mandatory: Optional[bool] = None
+
+class PaymentCreate(BaseModel):
+    fee_structure_id: int
+    amount_paid: float
+    payment_method: str
+    transaction_id: Optional[str] = None
