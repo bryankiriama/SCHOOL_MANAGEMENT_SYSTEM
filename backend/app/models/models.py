@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, ForeignKey, DateTime
+from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Float, Boolean
 from sqlalchemy.orm import relationship
 from datetime import datetime
 from app.database import Base
@@ -14,6 +14,7 @@ class User(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
     
     enrollments = relationship("Enrollment", back_populates="student")
+    payments = relationship("Payment", back_populates="student")
 
 class Department(Base):
     __tablename__ = "departments"
@@ -52,3 +53,35 @@ class Enrollment(Base):
     
     student = relationship("User", back_populates="enrollments")
     course = relationship("Course", back_populates="enrollments")
+
+class FeeStructure(Base):
+    __tablename__ = "fee_structures"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, nullable=False)
+    amount = Column(Float, nullable=False)
+    fee_type = Column(String, nullable=False)
+    department_id = Column(Integer, ForeignKey("departments.id"), nullable=True)
+    semester = Column(String, nullable=False)
+    is_mandatory = Column(Boolean, default=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    
+    department = relationship("Department")
+    payments = relationship("Payment", back_populates="fee_structure")
+
+class Payment(Base):
+    __tablename__ = "payments"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    student_id = Column(Integer, ForeignKey("users.id"))
+    fee_structure_id = Column(Integer, ForeignKey("fee_structures.id"))
+    amount_paid = Column(Float, nullable=False)
+    payment_method = Column(String, nullable=False)
+    transaction_id = Column(String, unique=True, nullable=True)
+    payment_date = Column(DateTime, default=datetime.utcnow)
+    status = Column(String, default="completed")
+    receipt_number = Column(String, unique=True, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    
+    student = relationship("User", back_populates="payments")
+    fee_structure = relationship("FeeStructure", back_populates="payments")
