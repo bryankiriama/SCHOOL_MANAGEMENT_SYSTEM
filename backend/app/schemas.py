@@ -65,3 +65,39 @@ class PaymentCreate(BaseModel):
     amount_paid: float
     payment_method: str
     transaction_id: Optional[str] = None
+
+class AssignmentCreate(BaseModel):
+    title: str
+    description: Optional[str] = None
+    course_id: int
+    max_points: float
+    due_date: datetime
+    assignment_type: str
+
+class AssignmentUpdate(BaseModel):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    max_points: Optional[float] = None
+    due_date: Optional[datetime] = None
+    assignment_type: Optional[str] = None
+
+class AssignmentSubmissionCreate(BaseModel):
+    assignment_id: int
+    submission_text: Optional[str] = None
+    file_path: Optional[str] = None
+
+class GradeCreate(BaseModel):
+    student_id: int
+    course_id: int
+    assignment_id: Optional[int] = None
+    points_earned: float
+    max_points: float
+    grade_type: str
+    letter_grade: Optional[str] = None
+    comments: Optional[str] = None
+
+class GradeUpdate(BaseModel):
+    points_earned: Optional[float] = None
+    max_points: Optional[float] = None
+    letter_grade: Optional[str] = None
+    comments: Optional[str] = None
