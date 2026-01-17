@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Float, Boolean
+from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Float, Boolean, Text
 from sqlalchemy.orm import relationship
 from datetime import datetime
 from app.database import Base
@@ -15,6 +15,8 @@ class User(Base):
     
     enrollments = relationship("Enrollment", back_populates="student")
     payments = relationship("Payment", back_populates="student")
+    assignments_submitted = relationship("AssignmentSubmission", back_populates="student")
+    grades = relationship("Grade", back_populates="student")
 
 class Department(Base):
     __tablename__ = "departments"
@@ -36,10 +38,14 @@ class Course(Base):
     description = Column(String)
     credit_units = Column(Integer)
     department_id = Column(Integer, ForeignKey("departments.id"))
+    instructor_id = Column(Integer, ForeignKey("users.id"), nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     
     department = relationship("Department", back_populates="courses")
+    instructor = relationship("User", foreign_keys=[instructor_id])
     enrollments = relationship("Enrollment", back_populates="course")
+    assignments = relationship("Assignment", back_populates="course")
+    grades = relationship("Grade", back_populates="course")
 
 class Enrollment(Base):
     __tablename__ = "enrollments"
@@ -53,6 +59,55 @@ class Enrollment(Base):
     
     student = relationship("User", back_populates="enrollments")
     course = relationship("Course", back_populates="enrollments")
+
+class Assignment(Base):
+    __tablename__ = "assignments"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    title = Column(String, nullable=False)
+    description = Column(Text)
+    course_id = Column(Integer, ForeignKey("courses.id"))
+    max_points = Column(Float, nullable=False)
+    due_date = Column(DateTime, nullable=False)
+    assignment_type = Column(String, nullable=False)  # "homework", "quiz", "exam", "project"
+    created_at = Column(DateTime, default=datetime.utcnow)
+    
+    course = relationship("Course", back_populates="assignments")
+    submissions = relationship("AssignmentSubmission", back_populates="assignment")
+
+class AssignmentSubmission(Base):
+    __tablename__ = "assignment_submissions"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    assignment_id = Column(Integer, ForeignKey("assignments.id"))
+    student_id = Column(Integer, ForeignKey("users.id"))
+    submission_text = Column(Text)
+    file_path = Column(String, nullable=True)
+    submitted_at = Column(DateTime, default=datetime.utcnow)
+    is_late = Column(Boolean, default=False)
+    
+    assignment = relationship("Assignment", back_populates="submissions")
+    student = relationship("User", back_populates="assignments_submitted")
+
+class Grade(Base):
+    __tablename__ = "grades"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    student_id = Column(Integer, ForeignKey("users.id"))
+    course_id = Column(Integer, ForeignKey("courses.id"))
+    assignment_id = Column(Integer, ForeignKey("assignments.id"), nullable=True)
+    points_earned = Column(Float, nullable=False)
+    max_points = Column(Float, nullable=False)
+    grade_type = Column(String, nullable=False)  # "assignment", "midterm", "final", "overall"
+    letter_grade = Column(String, nullable=True)  # "A", "B", "C", "D", "F"
+    comments = Column(Text, nullable=True)
+    graded_by = Column(Integer, ForeignKey("users.id"))
+    graded_at = Column(DateTime, default=datetime.utcnow)
+    
+    student = relationship("User", back_populates="grades", foreign_keys=[student_id])
+    course = relationship("Course", back_populates="grades")
+    assignment = relationship("Assignment")
+    grader = relationship("User", foreign_keys=[graded_by])
 
 class FeeStructure(Base):
     __tablename__ = "fee_structures"
