@@ -1,9 +1,10 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.database import engine, Base, SessionLocal
-from app.routes import auth, departments, courses, enrollments
-from app.models.models import User, Department, Course
+from app.routes import auth, departments, courses, enrollments, grading
+from app.models.models import User, Department, Course, FeeStructure, Assignment, Grade
 from app.utils.auth import hash_password
+import uuid
 
 Base.metadata.create_all(bind=engine)
 
@@ -24,6 +25,7 @@ app.include_router(auth.router)
 app.include_router(departments.router)
 app.include_router(courses.router)
 app.include_router(enrollments.router)
+app.include_router(grading.router)
 
 @app.get("/")
 def root():
