@@ -1,5 +1,5 @@
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi import FastAPI # type: ignore
+from fastapi.middleware.cors import CORSMiddleware # type: ignore
 from app.database import engine, Base, SessionLocal
 from app.routes import auth, departments, courses, enrollments, grading
 from app.models.models import User, Department, Course, FeeStructure, Assignment, Grade

@@ -20,4 +20,4 @@ const useEnrollmentStore = create((set) => ({
   }
 }))
 
-export default useEnrollmentStore
+export default useEnrollmentStore;

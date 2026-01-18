@@ -82,4 +82,4 @@ function AdminDepartments() {
   )
 }
 
-export default AdminDepartments
+export default AdminDepartments;
