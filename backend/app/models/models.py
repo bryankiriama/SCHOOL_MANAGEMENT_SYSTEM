@@ -1,138 +1,91 @@
-from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Float, Boolean, Text
+from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Enum, CheckConstraint
 from sqlalchemy.orm import relationship
 from datetime import datetime
 from app.database import Base
+import enum
+
+
+class UserRole(str, enum.Enum):
+    admin = "admin"
+    student = "student"
+    teacher = "teacher"
+
+class EnrollmentStatus(str, enum.Enum):
+    active = "active"
+    completed = "completed"
+    dropped = "dropped"
 
 class User(Base):
     __tablename__ = "users"
     
     id = Column(Integer, primary_key=True, index=True)
-    full_name = Column(String, nullable=False)
-    email = Column(String, unique=True, nullable=False, index=True)
-    password_hash = Column(String, nullable=False)
-    role = Column(String, nullable=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    full_name = Column(String(100), nullable=False)
+    email = Column(String(255), unique=True, nullable=False, index=True)
+    hashed_password = Column(String(255), nullable=False)
+    role = Column(Enum(UserRole), nullable=False, default=UserRole.student)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
     
-    enrollments = relationship("Enrollment", back_populates="student")
-    payments = relationship("Payment", back_populates="student")
-    assignments_submitted = relationship("AssignmentSubmission", back_populates="student")
-    grades = relationship("Grade", back_populates="student")
+    enrollments = relationship("Enrollment", back_populates="student", cascade="all, delete-orphan")
+    
+    def __repr__(self):
+        return f"<User(id={self.id}, email='{self.email}', role='{self.role}')>"
 
 class Department(Base):
     __tablename__ = "departments"
     
     id = Column(Integer, primary_key=True, index=True)
-    name = Column(String, unique=True, nullable=False)
-    description = Column(String)
-    faculty = Column(String)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    name = Column(String(100), unique=True, nullable=False)
+    description = Column(String(500))
+    faculty = Column(String(100))
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
     
-    courses = relationship("Course", back_populates="department")
+    courses = relationship("Course", back_populates="department", cascade="all, delete-orphan")
+    
+    def __repr__(self):
+        return f"<Department(id={self.id}, name='{self.name}')>"
 
 class Course(Base):
     __tablename__ = "courses"
     
     id = Column(Integer, primary_key=True, index=True)
-    title = Column(String, nullable=False)
-    code = Column(String, unique=True, nullable=False)
-    description = Column(String)
-    credit_units = Column(Integer)
-    department_id = Column(Integer, ForeignKey("departments.id"))
-    created_at = Column(DateTime, default=datetime.utcnow)
+    title = Column(String(200), nullable=False)
+    code = Column(String(20), unique=True, nullable=False)
+    description = Column(String(500))
+    credit_units = Column(Integer, nullable=False)
+    department_id = Column(Integer, ForeignKey("departments.id", ondelete="CASCADE"), nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
     
     department = relationship("Department", back_populates="courses")
-    enrollments = relationship("Enrollment", back_populates="course")
-    assignments = relationship("Assignment", back_populates="course")
-    grades = relationship("Grade", back_populates="course")
+    enrollments = relationship("Enrollment", back_populates="course", cascade="all, delete-orphan")
+    
+    __table_args__ = (
+        CheckConstraint("credit_units > 0", name="credit_units_positive"),
+    )
+    
+    def __repr__(self):
+        return f"<Course(id={self.id}, code='{self.code}', title='{self.title}')>"
 
 class Enrollment(Base):
     __tablename__ = "enrollments"
     
     id = Column(Integer, primary_key=True, index=True)
-    student_id = Column(Integer, ForeignKey("users.id"))
-    course_id = Column(Integer, ForeignKey("courses.id"))
-    semester = Column(String)
-    status = Column(String, default="active")
-    created_at = Column(DateTime, default=datetime.utcnow)
+    student_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    course_id = Column(Integer, ForeignKey("courses.id", ondelete="CASCADE"), nullable=False)
+    semester = Column(String(20), nullable=False)
+    status = Column(Enum(EnrollmentStatus), nullable=False, default=EnrollmentStatus.active)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
     
     student = relationship("User", back_populates="enrollments")
     course = relationship("Course", back_populates="enrollments")
+    
+    __table_args__ = (
+        CheckConstraint("length(semester) > 0", name="semester_not_empty"),
+    )
+    
+    def __repr__(self):
+        return f"<Enrollment(id={self.id}, student_id={self.student_id}, course_id={self.course_id}, status='{self.status}')>"
 
-class Assignment(Base):
-    __tablename__ = "assignments"
-    
-    id = Column(Integer, primary_key=True, index=True)
-    title = Column(String, nullable=False)
-    description = Column(Text)
-    course_id = Column(Integer, ForeignKey("courses.id"))
-    max_points = Column(Float, nullable=False)
-    due_date = Column(DateTime, nullable=False)
-    assignment_type = Column(String, nullable=False)  # "homework", "quiz", "exam", "project"
-    created_at = Column(DateTime, default=datetime.utcnow)
-    
-    course = relationship("Course", back_populates="assignments")
-    submissions = relationship("AssignmentSubmission", back_populates="assignment")
-
-class AssignmentSubmission(Base):
-    __tablename__ = "assignment_submissions"
-    
-    id = Column(Integer, primary_key=True, index=True)
-    assignment_id = Column(Integer, ForeignKey("assignments.id"))
-    student_id = Column(Integer, ForeignKey("users.id"))
-    submission_text = Column(Text)
-    file_path = Column(String, nullable=True)
-    submitted_at = Column(DateTime, default=datetime.utcnow)
-    is_late = Column(Boolean, default=False)
-    
-    assignment = relationship("Assignment", back_populates="submissions")
-    student = relationship("User", back_populates="assignments_submitted")
-
-class Grade(Base):
-    __tablename__ = "grades"
-    
-    id = Column(Integer, primary_key=True, index=True)
-    student_id = Column(Integer, ForeignKey("users.id"))
-    course_id = Column(Integer, ForeignKey("courses.id"))
-    assignment_id = Column(Integer, ForeignKey("assignments.id"), nullable=True)
-    points_earned = Column(Float, nullable=False)
-    max_points = Column(Float, nullable=False)
-    grade_type = Column(String, nullable=False)  # "assignment", "midterm", "final", "overall"
-    letter_grade = Column(String, nullable=True)  # "A", "B", "C", "D", "F"
-    comments = Column(Text, nullable=True)
-    graded_at = Column(DateTime, default=datetime.utcnow)
-    
-    student = relationship("User", back_populates="grades")
-    course = relationship("Course", back_populates="grades")
-    assignment = relationship("Assignment")
-
-class FeeStructure(Base):
-    __tablename__ = "fee_structures"
-    
-    id = Column(Integer, primary_key=True, index=True)
-    name = Column(String, nullable=False)
-    amount = Column(Float, nullable=False)
-    fee_type = Column(String, nullable=False)
-    department_id = Column(Integer, ForeignKey("departments.id"), nullable=True)
-    semester = Column(String, nullable=False)
-    is_mandatory = Column(Boolean, default=True)
-    created_at = Column(DateTime, default=datetime.utcnow)
-    
-    department = relationship("Department")
-    payments = relationship("Payment", back_populates="fee_structure")
-
-class Payment(Base):
-    __tablename__ = "payments"
-    
-    id = Column(Integer, primary_key=True, index=True)
-    student_id = Column(Integer, ForeignKey("users.id"))
-    fee_structure_id = Column(Integer, ForeignKey("fee_structures.id"))
-    amount_paid = Column(Float, nullable=False)
-    payment_method = Column(String, nullable=False)
-    transaction_id = Column(String, unique=True, nullable=True)
-    payment_date = Column(DateTime, default=datetime.utcnow)
-    status = Column(String, default="completed")
-    receipt_number = Column(String, unique=True, nullable=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
-    
-    student = relationship("User", back_populates="payments")
-    fee_structure = relationship("FeeStructure", back_populates="payments")

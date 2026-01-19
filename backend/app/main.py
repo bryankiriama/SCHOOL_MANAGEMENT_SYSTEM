@@ -10,6 +10,7 @@ Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="School Management System")
 
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -26,6 +27,7 @@ app.include_router(departments.router)
 app.include_router(courses.router)
 app.include_router(enrollments.router)
 app.include_router(grading.router)
+
 
 @app.get("/")
 def root():
