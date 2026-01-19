@@ -38,11 +38,9 @@ class Course(Base):
     description = Column(String)
     credit_units = Column(Integer)
     department_id = Column(Integer, ForeignKey("departments.id"))
-    instructor_id = Column(Integer, ForeignKey("users.id"), nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     
     department = relationship("Department", back_populates="courses")
-    instructor = relationship("User", foreign_keys=[instructor_id])
     enrollments = relationship("Enrollment", back_populates="course")
     assignments = relationship("Assignment", back_populates="course")
     grades = relationship("Grade", back_populates="course")
@@ -101,13 +99,11 @@ class Grade(Base):
     grade_type = Column(String, nullable=False)  # "assignment", "midterm", "final", "overall"
     letter_grade = Column(String, nullable=True)  # "A", "B", "C", "D", "F"
     comments = Column(Text, nullable=True)
-    graded_by = Column(Integer, ForeignKey("users.id"))
     graded_at = Column(DateTime, default=datetime.utcnow)
     
-    student = relationship("User", back_populates="grades", foreign_keys=[student_id])
+    student = relationship("User", back_populates="grades")
     course = relationship("Course", back_populates="grades")
     assignment = relationship("Assignment")
-    grader = relationship("User", foreign_keys=[graded_by])
 
 class FeeStructure(Base):
     __tablename__ = "fee_structures"
