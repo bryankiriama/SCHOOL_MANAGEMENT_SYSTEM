@@ -19,20 +19,12 @@ logger = setup_logger(__name__)
 # Password hashing configuration
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
-<<<<<<< HEAD
-def hash_password(password: str):
-    return pwd_context.hash(password)
-    
-def verify_password(plain_password: str, hashed_password: str):
-    return pwd_context.verify(plain_password, hashed_password)
-=======
 
 class TokenData(BaseModel):
     """Pydantic model for typed token payload."""
     email: Optional[EmailStr] = None
     role: Optional[str] = None
     exp: Optional[datetime] = None
->>>>>>> main
 
 
 class TokenPayload(BaseModel):
@@ -86,9 +78,12 @@ class EnvConfig:
     def _load_env_vars(self):
         """Load and validate environment variables."""
         from dotenv import load_dotenv
+        from pathlib import Path
         import os
         
-        load_dotenv()
+        # Load .env from backend directory
+        env_path = Path(__file__).parent.parent.parent / '.env'
+        load_dotenv(dotenv_path=env_path)
         
         # Required variables
         secret_key = os.getenv("SECRET_KEY")
@@ -306,8 +301,6 @@ def decode_token_unsafe(token: str) -> Optional[dict]:
     except JWTError:
         return None
 
-<<<<<<< HEAD
-=======
 
 def validate_token_structure(payload: dict) -> tuple[bool, str]:
     """
@@ -359,5 +352,3 @@ def get_token_expiry_time(token: str) -> Optional[datetime]:
         return None
     except JWTError:
         return None
-
->>>>>>> main

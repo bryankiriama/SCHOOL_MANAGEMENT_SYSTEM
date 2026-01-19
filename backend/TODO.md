@@ -1,19 +1,20 @@
-# Backend Refactoring TODO
+# Deployment TODO List
 
-## Phase 1: Core Files
-- [ ] Fix backend/app/models/models.py - Keep only SQLAlchemy models
-- [ ] Fix backend/app/database.py - Keep only database configuration
-- [ ] Fix backend/app/utils/auth.py - Keep only auth utilities
-- [ ] Fix backend/app/dependencies.py - Proper dependency functions
-- [ ] Complete backend/app/schemas.py - All Pydantic schemas
+## Phase 1: Fix Critical Issues
+- [x] 1. Create missing logger.py file
+- [x] 2. Fix merge conflicts in auth.py
+- [x] 3. Fix merge conflicts in dependencies.py
+- [x] 4. Fix merge conflicts in routes/auth.py
+- [x] 5. Standardize password field naming
 
-## Phase 2: Routes
-- [ ] Fix backend/app/routes/auth.py - Proper auth routes only
-- [ ] Fix backend/app/routes/departments.py - Proper department routes only
-- [ ] Fix backend/app/routes/courses.py - Proper course routes only
-- [ ] Fix backend/app/routes/enrollments.py - Proper enrollment routes only
+## Phase 2: Code Cleanup
+- [x] 6. Remove duplicate schema definitions in schemas.py
+- [x] 7. Verify all imports work correctly
+- [x] 8. Test backend locally
 
-## Phase 3: Testing
-- [ ] Verify imports work correctly
-- [ ] Test API endpoints
+## Phase 3: Deployment
+- [ ] 9. Push changes to GitHub
+- [ ] 10. Connect to Render and deploy
+- [ ] 11. Verify production environment
 
+## Current Status: Phase 3 - Step 9

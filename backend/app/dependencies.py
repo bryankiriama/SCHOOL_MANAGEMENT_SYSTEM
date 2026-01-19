@@ -1,3 +1,8 @@
+"""
+FastAPI dependencies for authentication and authorization.
+Provides dependency functions for protecting routes and managing user access.
+"""
+
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
@@ -12,20 +17,25 @@ from app.models.models import User
 
 security = HTTPBearer()
 
+
 def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(security),
     db: Session = Depends(get_db)
 ) -> User:
-   
-    token = credentials.credentials
-
-    payload = decode_token(token)
+    """
+    Get the current authenticated user from JWT token.
     
-    if not payload:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
-    user = db.query(User).filter(User.email == payload.get("sub")).first()
-
-
+    Args:
+        credentials: HTTP Bearer credentials from request header
+        db: Database session
+        
+    Returns:
+        User object if authenticated successfully
+        
+    Raises:
+        HTTPException: 401 if token is invalid/expired, 404 if user not found
+    """
+    token = credentials.credentials
     
     try:
         payload: TokenData = decode_token(token)
@@ -51,7 +61,6 @@ def get_current_user(
     
     user = db.query(User).filter(User.email == payload.email).first()
     
-
     if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -62,10 +71,6 @@ def get_current_user(
     return user
 
 
-
-def require_admin(current_user: User = Depends(get_current_user)):
-
-                        
 def require_admin(current_user: User = Depends(get_current_user)) -> User:
     """
     Require admin role for access.
@@ -79,13 +84,13 @@ def require_admin(current_user: User = Depends(get_current_user)) -> User:
     Raises:
         HTTPException: 403 if not admin
     """
->>>>>>> main
     if current_user.role != "admin":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Admin access required"
         )
     return current_user
+
 
 def require_instructor(current_user: User = Depends(get_current_user)) -> User:
     """
@@ -106,4 +111,3 @@ def require_instructor(current_user: User = Depends(get_current_user)) -> User:
             detail="Instructor access required"
         )
     return current_user
-

@@ -1,3 +1,8 @@
+"""
+Authentication routes for the School Management System.
+Handles user registration, login, token refresh, and password reset.
+"""
+
 from datetime import timedelta
 from typing import Optional
 
@@ -6,11 +11,6 @@ from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-<<<<<<< HEAD
-from app.schemas import UserRegister, UserLogin, PasswordReset, UserResponse, TokenResponse
-from app.models.models import User
-from app.utils.auth import hash_password, verify_password, create_access_token
-=======
 from app.schemas import UserRegister, UserLogin, PasswordReset, TokenResponse
 from app.models.models import User
 from app.utils.auth import (
@@ -23,20 +23,15 @@ from app.utils.auth import (
     InvalidTokenError,
     env_config
 )
->>>>>>> main
 from app.dependencies import get_current_user
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
-<<<<<<< HEAD
-@router.post("/register", response_model=UserResponse)
-=======
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
 oauth2_scheme_optional = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login", auto_error=False)
 
 
 @router.post("/register", response_model=dict)
->>>>>>> main
 def register(user: UserRegister, db: Session = Depends(get_db)):
     """
     Register a new user.
@@ -46,23 +41,20 @@ def register(user: UserRegister, db: Session = Depends(get_db)):
         db: Database session
         
     Returns:
-        Success message
+        Success message with user ID
         
     Raises:
         HTTPException: 400 if email already registered
     """
+    # Check if email already exists
     existing = db.query(User).filter(User.email == user.email).first()
-    
     if existing:
-<<<<<<< HEAD
-        raise HTTPException(status_code=400, detail="Email already registered")
-=======
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Email already registered"
         )
->>>>>>> main
     
+    # Create new user
     new_user = User(
         full_name=user.full_name,
         email=user.email,
@@ -73,27 +65,9 @@ def register(user: UserRegister, db: Session = Depends(get_db)):
     db.add(new_user)
     db.commit()
     db.refresh(new_user)
-<<<<<<< HEAD
-    return new_user
-
-@router.post("/login", response_model=TokenResponse)
-def login(user: UserLogin, db: Session = Depends(get_db)):
-    db_user = db.query(User).filter(User.email == user.email).first()
-   
-    if not db_user or not verify_password(user.password, db_user.hashed_password):
-        raise HTTPException(status_code=401, detail="Invalid credentials")
-    
-    token = create_access_token({
-        "sub": db_user.email, 
-        "role": db_user.role.value if hasattr(db_user.role, 'value') else db_user.role
-    })
-    
-    return {"access_token": token, "token_type": "bearer", "role": db_user.role}
-=======
     
     return {"message": "User registered successfully", "user_id": new_user.id}
 
->>>>>>> main
 
 @router.post("/login", response_model=TokenResponse)
 def login(
@@ -108,11 +82,12 @@ def login(
         db: Database session
         
     Returns:
-        Access token, token type, and user role
+        Access token, refresh token, token type, user role, and expiration time
         
     Raises:
         HTTPException: 401 if invalid credentials
     """
+    # Find user by email
     db_user = db.query(User).filter(User.email == form_data.username).first()
     
     if not db_user:
@@ -122,20 +97,22 @@ def login(
             headers={"WWW-Authenticate": "Bearer"}
         )
     
-    if not verify_password(form_data.password, db_user.password_hash):
+    # Verify password
+    if not verify_password(form_data.password, db_user.hashed_password):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid credentials",
             headers={"WWW-Authenticate": "Bearer"}
         )
     
-    # Create tokens
+    # Create access token
     access_token_expires = timedelta(minutes=env_config.ACCESS_TOKEN_EXPIRE_MINUTES)
     access_token = create_access_token(
         data={"sub": db_user.email, "role": db_user.role},
         expires_delta=access_token_expires
     )
     
+    # Create refresh token
     refresh_token = create_refresh_token(
         data={"sub": db_user.email}
     )
@@ -236,28 +213,17 @@ def reset_password(data: PasswordReset, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.email == data.email).first()
     
     if not user:
-<<<<<<< HEAD
-        raise HTTPException(status_code=404, detail="User not found")
-    
-    user.hashed_password = hash_password(data.new_password)
-=======
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="User not found"
         )
     
-    user.password_hash = hash_password(data.new_password)
->>>>>>> main
+    # Update password
+    user.hashed_password = hash_password(data.new_password)
     db.commit()
     
     return {"message": "Password reset successfully"}
 
-<<<<<<< HEAD
-@router.get("/me", response_model=UserResponse)
-def get_current_user_info(current_user: User = Depends(get_current_user)):
-    return current_user
-
-=======
 
 @router.get("/me", response_model=dict)
 def get_current_user_info(current_user: User = Depends(get_current_user)):
@@ -277,4 +243,3 @@ def get_current_user_info(current_user: User = Depends(get_current_user)):
         "role": current_user.role,
         "created_at": current_user.created_at
     }
->>>>>>> main
